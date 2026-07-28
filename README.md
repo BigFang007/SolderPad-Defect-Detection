@@ -47,11 +47,23 @@
       
 ![预训练全模型的loss/acc更新图像](./docs/all_models_with_transfer_epoch50_patience5.png)
 ### 2.3 对最优模型resnet34进一步微调
-- 微调策略对比与选型：通过对比“冻结骨干网络”与“部分解冻微调”策略，观察各模型损失与准确率随 Epoch 的变化曲线发现，完全冻结骨干网络的效果欠佳。最终确定“部分解冻（解冻 Layer3、Layer4 及 FC 层）”为最佳策略，该策略既能有效捕捉任务特征，又能显著减少计算量。同时，训练曲线显示模型存在过拟合风险，需在后续优化中重点关注。  ![resnet34微调](docs/resnet_epoch50_patience5_4models.png)
+- 微调策略对比与选型：通过对比“冻结骨干网络”与“部分解冻微调”策略，观察各模型损失与准确率随 Epoch 的变化曲线发现，完全冻结骨干网络的效果欠佳。最终确定“部分解冻（解冻 Layer3、Layer4 及 FC 层）”为最佳策略，该策略既能有效捕捉任务特征，又能显著减少计算量。同时，训练曲线显示模型存在过拟合风险，需在后续优化中重点关注。  
+![resnet34微调](docs/resnet_epoch50_patience5_4models.png)
 - 分类别性能细化评估：针对最优模型 resnet34_unfreeze_layer34fc，细化评估了各分类别的 F1-Score、Precision（精确率）与 Recall（召回率）指标。结果显示，多数类别的综合指标均在 0.93 以上，整体性能表现优秀；但小样本类别（XH1、CX）的识别准确率相对偏低，是当前模型的主要短板。
-- ![resnet34_unfreeze_layer34fc指标](docs/resnet34_unfreeze_layer34fc_training_metrics_trend.png)
-## 数据增强
+![resnet34_unfreeze_layer34fc指标](docs/resnet34_unfreeze_layer34fc_training_metrics_trend.png)
 
+## 3. 数据增强
+### 3.1 在线数据增强
+为防止过拟合、提高模型的泛化能力,同时解决样本数据不平衡问题,针对train训练集做数据增强,对比效果与评价如下表格所示.综合考量,自动化增强不仅能有效降低过拟合,对于验证集准确率还有一定提升,最终选用它作为在线增强方式
+![在线数据增强效果对比](docs/data_transform_1.png)
+![在线数据增强效果对比2](docs/data_transform_2.png)
+
+### 3.2 离线数据增强
+- 绘制并分析混淆矩阵
+  - 对于OK类,模型倾向于把“正常品”误认为是“缺陷品”（特别是 HDZ 和 XH3）。这通常是因为 OK 类包含了各种形态，其中一些边缘情况与缺陷品长得像。这是一个“保守”的策略（宁可错杀，不可放过），在工业质检中通常是可以接受的。
+  - HDZ和XH3是容易混淆的一对(人之常情,毕竟我都分不太清....)
+![混淆矩阵](docs/resnet34_unfreeze_layer34fc_Confusion_Matrix_Heatmap.png)
+- 针对HDZ和XH3,前者图像整体过曝,后者图像整体过暗,针对性做亮度随机调整,得到的混淆矩阵如下:
+![混淆矩阵2](docs/resnet34_unfreeze_layer34fc_Confusion_Matrix_Heatmap_2.png)
 ## 模型优化
-
 ### GPU利用率、cpu、optim、lr等各个维度?
