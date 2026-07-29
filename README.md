@@ -63,7 +63,7 @@
   - 对于OK类,模型倾向于把“正常品”误认为是“缺陷品”（特别是 HDZ 和 XH3）。这通常是因为 OK 类包含了各种形态，其中一些边缘情况与缺陷品长得像。这是一个“保守”的策略（宁可错杀，不可放过），在工业质检中通常是可以接受的。
   - HDZ和XH3是容易混淆的一对(人之常情,毕竟我都分不太清....)
 ![混淆矩阵](docs/resnet34_unfreeze_layer34fc_Confusion_Matrix_Heatmap.png)
-- 针对HDZ和XH3,前者图像整体过曝,后者图像整体过暗,针对性做亮度随机调整,得到的混淆矩阵如下:
+- 针对HDZ和XH3,前者图像整体过曝,后者图像整体过暗,针对性做亮度随机调整,得到的混淆矩阵如下,OK类的漏检率降低
 ![混淆矩阵2](docs/resnet34_unfreeze_layer34fc_Confusion_Matrix_Heatmap_2.png)
 ## 模型优化
 ### GPU利用率、cpu、optim、lr等各个维度?
