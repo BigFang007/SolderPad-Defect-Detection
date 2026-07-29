@@ -29,7 +29,7 @@
 ![data](./docs/data.png)
 
 ## 2. 模型基线选择
-超参数设置:batch_siz64、epochs=10、lr=0.0001、StepLR.step_size=2、optimizer=Adam、loss_fn=CE、loss_weight
+超参数设置:batch_siz=64、epochs=10、lr=0.0001、StepLR.step_size=2、optimizer=Adam、loss_fn=CE、loss_weight
 
 ### 2.1 无预训练--随机初始化权重  
   - 随机初始化权重,模型vgg16, resnet34, resnet50, mobilenet, googlenet的loss、acc随epoch变化如下:
@@ -65,5 +65,16 @@
 ![混淆矩阵](docs/resnet34_unfreeze_layer34fc_Confusion_Matrix_Heatmap.png)
 - 针对HDZ和XH3,前者图像整体过曝,后者图像整体过暗,针对性做亮度随机调整,得到的混淆矩阵如下,OK类的漏检率降低
 ![混淆矩阵2](docs/resnet34_unfreeze_layer34fc_Confusion_Matrix_Heatmap_2.png)
-## 模型优化
-### GPU利用率、cpu、optim、lr等各个维度?
+## 4. 模型优化
+从学习率初始化、优化器、学习率调度器、注意力机制、损失函数、模型层数等方面对模型进行探索优化,下表记录了探索过程.  
+- 表格说明:
+  - 初始配置:batch_siz=64、epochs=10、lr=0.0001、scheduler=StepLR(step_size=2)、optimizer=Adam、loss_fn=CE、loss_weight
+  - 表格中的val集acc为3次执行结果的平均值
+  - 每类探索都基于上类探索最优配置进行   
+
+![模型优化过程记录](docs/resnet34_optim_process.png)
+- 最后得到的最优解对应混淆矩阵和模型F1、PR指标如下所示:
+![混淆矩阵](docs/resnet34_unfreeze_layer34fc_optim_Confusion_Matrix_Heatmap.png)
+![评价指标](docs/resnet34_unfreeze_layer34fc_optim_training_metrics_trend.png)
+
+## 5. 结论与测试
