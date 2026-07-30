@@ -56,8 +56,9 @@
 ### 3.1 在线数据增强
 为防止过拟合、提高模型的泛化能力,同时解决样本数据不平衡问题,针对train训练集做数据增强,对比效果与评价如下表格所示.综合考量,自动化增强不仅能有效降低过拟合,对于验证集准确率还有一定提升,最终选用它作为在线增强方式
 ![在线数据增强效果对比](docs/data_transform_1.png)
-![在线数据增强效果对比2](docs/data_transform_2.png)
-
+<div align="center">
+               <img src="docs/data_transform_2.png" alt="在线数据增强效果对比2" width="50%" >
+</div>
 ### 3.2 离线数据增强
 - 绘制并分析混淆矩阵
   - 对于OK类,模型倾向于把“正常品”误认为是“缺陷品”（特别是 HDZ 和 XH3）。这通常是因为 OK 类包含了各种形态，其中一些边缘情况与缺陷品长得像。这是一个“保守”的策略（宁可错杀，不可放过），在工业质检中通常是可以接受的。
@@ -68,7 +69,7 @@
 ## 4. 模型优化
 从学习率初始化、优化器、学习率调度器、注意力机制、损失函数、模型层数等方面对模型进行探索优化,下表记录了探索过程.  
 - 表格说明:
-  - 初始配置:batch_siz=64、epochs=10、lr=0.0001、scheduler=StepLR(step_size=2)、optimizer=Adam、loss_fn=CE、loss_weight
+  - 初始配置:batch_siz=64、epochs=50、patience=5、lr=0.0001、scheduler=StepLR(step_size=2)、optimizer=Adam、loss_fn=CE、loss_weight
   - 表格中的val集acc为3次执行结果的平均值
   - 每类探索都基于上类探索最优配置进行   
 
@@ -77,4 +78,21 @@
 ![混淆矩阵](docs/resnet34_unfreeze_layer34fc_optim_Confusion_Matrix_Heatmap.png)
 ![评价指标](docs/resnet34_unfreeze_layer34fc_optim_training_metrics_trend.png)
 
-## 5. 结论与测试
+## 5. 测试与结论
+### 5.1 测试
+选取验证集最高准确率（96.15%和95.67%）对应的权重进行测试，最终 Test Acc 达到 94%(94.95%、93.99%)。具体表现分析如下：
+- 整体性能稳健：模型在多数类别上表现优异，OK、PW、XH2、CW等类别几乎实现零误判
+- 模型泛化能力优秀: Val 与 Test 仅存在约 2% 的微小落差，未见明显过拟合
+- 小样本瓶颈: 模型在XH1类别漏检率高,主要受限于样本稀缺。后续可以通过针对性数据增强或重采样策略进行优化
+- 相似特征混淆：HDZ 与 XH3 因视觉纹理相似（均为斑驳状）存在少量互扰。建议针对这两类的易错样本进行人工复核，以区分是标注噪声还是特征提取不足，从而指导后续迭代
+<div align="center">
+    <img src="docs/test_9615.png" alt="test9615" width="50%">
+    <img src="docs/test9615_Confusion_Matrix_Heatmap.png" alt="test9615_Confusion_Matrix_Heatmap" width="45%" height="45%">
+    <img src="docs/test_9567.png" alt="test9567" width="50%">
+    <img src="docs/test9567_Confusion_Matrix_Heatmap.png" alt="test9567_Confusion_Matrix_Heatmap" width="45%" height="45%">
+</div>
+
+### 5.2 结论
+本项目最终确定的最优训练配置为: batch_siz=64、epochs=50、patience=5、lr=0.001、scheduler=CosineAnnealingLR、optimizer=AdamW、loss_fn=balanced focal loss、attention=CBAM
+
+在该配置下，模型在测试集上取得了 94% 的准确率，具备良好的泛化能力与实用价值
